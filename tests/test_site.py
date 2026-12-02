@@ -361,14 +361,14 @@ def test_a_live_edit_in_the_builder_lands_as_a_small_exact_change(builder):
     page = api.page(s["key"], "index.html")
     pm = api.sessions[page["rev"]].pm
     h1 = [e for e in pm.els if e.tag == "h1"][0]
-    name = [e for e in pm.els if e.tag == "span" and pm.inner(e.id) == "Gift card amounts and how to buy them"][0]
+    name = [e for e in pm.els if e.tag == "h2" and pm.inner(e.id) == "Crystals, specimens, gifts &amp; jewelry"][0]
     res = api.save({"site": s["key"], "rev": page["rev"], "removed": [],
                     "patches": [[h1.id, f"\x01S{h1.id}\x02Find Your Calm</h1>"],
-                                [name.id, f"\x01S{name.id}\x02$25 and $50, at the shop</span>"]]})
+                                [name.id, f"\x01S{name.id}\x02Crystals, specimens and gifts</h2>"]]})
     assert res["ok"] and res["wrote"] == ["index.html"]
     text = (site / "index.html").read_text(encoding="utf-8")
     assert text == PAGE.replace(">Discover Inner Peace</h1>", ">Find Your Calm</h1>").replace(
-        '<span class="ph">Gift card amounts and how to buy them</span>', '<span class="ph">$25 and $50, at the shop</span>')
+        'Crystals, specimens, gifts &amp; jewelry</h2>', 'Crystals, specimens and gifts</h2>')
 
 
 def test_no_shop_tab_she_does_not_sell_online():
