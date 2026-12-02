@@ -109,15 +109,15 @@ online: the form shows the total to pay in person.
 - as RSVPs come in, raise `booked` (and `dogsBooked`) so the site shows the right number of spots left. A static
   site can't count them by itself. Setting `booked` to `capacity` closes a session; past sessions hide themselves;
 
-**Where RSVPs go is set in one place: `data/config.json`** (both values are empty until Adrian has them; never put
-a made-up address there):
-- `rsvpEmail`: Linda's email address. The RSVP form opens the visitor's email app addressed to her with the RSVP
-  filled in (mailto). The "Get in touch" and mailing list forms use it too (a `data-email` on those forms, as
+**Where RSVPs go is set in one place: `data/config.json`** (never put a made-up address there):
+- `rsvpEmail`: Linda's email address, **lindahussdogmom@gmail.com** (set 2026-12-02, the address she gave). The
+  RSVP form opens the visitor's email app addressed to her with the RSVP filled in (mailto), and also offers to text
+  it to 480-265-6136. The "Get in touch" and mailing list forms use it too (a `data-email` on those forms, as
   before, still takes priority);
 - `rsvpFormKey` (optional): a free **Web3Forms access key** (web3forms.com: enter her email, the key arrives by
   email) or a **Formspree form link** (`https://formspree.io/f/...`). RSVPs then go straight to her inbox, and
   `rsvpEmail` is the backup if the service doesn't answer;
-- with neither set (as now), the RSVP form still works: it offers a ready-made text message to 480-265-6136 with
+- with neither set, the RSVP form still works: it offers a ready-made text message to 480-265-6136 with
   everything filled in, matching her flyer ("Text 480-265-6136 to RSVP"). The other forms ask visitors to text.
 
 ## Placeholders to fill in
@@ -125,7 +125,8 @@ These are shown with a dotted lavender underline (class `ph`) so they're easy to
 They aren't on her site or Facebook, so nothing was made up:
 1. **Gift cards**: the amounts and how to buy them.
 2. **Reviews**: three quotes and guest names (real ones from Facebook or clients, with their OK).
-3. **Her email / form key** in `data/config.json` (see above). Until then the forms point visitors to her phone.
+3. **A form key** (optional) in `data/config.json` (see above). Her email is set; a Web3Forms or Formspree key
+   would send RSVPs without the visitor's email app.
 4. **Prices of the Spiritual Wellness 101 classes** and the days of the two $20 crystal classes: not on her poster
    or price list, so they aren't on the page.
 
@@ -138,10 +139,18 @@ Open TOB › Create › Website builder. The site is listed as "Sound Vibration 
 change colours in Design (Lavender, Violet, Plum, Sand and the others are the named site colours). The builder saves
 into these same files (its own styles go in `builder.css`). Nothing goes online until Publish is clicked.
 
+## Hosting (GitHub Pages)
+The site is served by GitHub Pages from the `main` branch root of `yuwakuuu/sound-vibration-sanctuary`. Preview:
+https://yuwakuuu.github.io/sound-vibration-sanctuary/. Every path in the page is relative (`style.css`,
+`images/...`, `data/schedule.json`), so the same files work under that `/sound-vibration-sanctuary/` preview and at
+the root of soundvibrationsanctuary.com; `.nojekyll` makes Pages serve the files exactly as they are. Moving her
+domain over (DNS records, order, rollback, checks) is in `GO-LIVE.md`. There is deliberately **no `CNAME` file yet**:
+with one, Pages would switch to her domain before the DNS points here.
+
 ## Tests
 `tests/test_site.py`: the rebrand is complete, her real facts and prices are on the page, unknowns are placeholders,
 the schema is valid, every picture is there with alt text and its real size, the calm photos lead (none of the busy
-ones Linda said suit Instagram better), and the page opens and saves cleanly in the website builder. Run it with
-TOB's Python:
+ones Linda said suit Instagram better), RSVPs go to her email, the paths work on GitHub Pages and at her domain, and
+the page opens and saves cleanly in the website builder. Run it with TOB's Python:
 
     C:\Users\ayala\Projects\TOB-OS\.venv\Scripts\python.exe -m pytest tests -q

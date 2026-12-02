@@ -25,6 +25,8 @@ PAGE = (SITE / "index.html").read_text(encoding="utf-8")
 SCHEDULE = json.loads((SITE / "data" / "schedule.json").read_text(encoding="utf-8"))
 CONFIG = json.loads((SITE / "data" / "config.json").read_text(encoding="utf-8"))   # where RSVPs go (Adrian fills it)
 PHONE = "480-265-6136"   # her crystal shop's number, from her December flyer ("Text 480-265-6136 to RSVP")
+LINDA_EMAIL = "lindahussdogmom@gmail.com"   # the address she gave for RSVPs and messages (2026-12-02)
+DOMAIN = "https://soundvibrationsanctuary.com/"
 FACEBOOK = "https://www.facebook.com/Soundvibrationsanctuary/"
 INSTAGRAM = "https://www.instagram.com/soundvibrationsanctuary/"
 # Linda, 2026-11-27: her busy photos (the group shot of all her instruments with the hanging mandala, the full rooms and
@@ -86,12 +88,14 @@ def test_unknown_details_are_marked_placeholders_not_invented():
     assert len(re.findall(r'class="ph"', PAGE)) >= 5   # her name, gift cards, three reviews
     phones = set(re.findall(r"\(\d{3}\)\s*\d{3}-\d{4}|\b\d{3}-\d{3}-\d{4}\b", PAGE))
     assert phones == {PHONE}, f"only her own number: {phones}"
-    # her email isn't known yet: one clearly marked, empty setting, and no address anywhere in the data
-    assert CONFIG["rsvpEmail"] == "" and CONFIG["rsvpFormKey"] == "", "her email / form key are Adrian's to fill in"
+    # where RSVPs go is set in one place, config.json, and only to the address Linda gave (2026-12-02)
+    assert CONFIG["rsvpEmail"] in ("", LINDA_EMAIL), "only her real address, never a made-up one"
     assert "email" not in SCHEDULE and "form" not in SCHEDULE, "only one place says where RSVPs go"
-    for f in ["data/config.json", "data/schedule.json", "booking.js", "script.js"]:
+    config_text = (SITE / "data" / "config.json").read_text(encoding="utf-8")
+    assert set(re.findall(r"[\w.+-]+@[\w-]+\.[a-z]{2,}", config_text)) <= {LINDA_EMAIL}
+    for f in ["data/schedule.json", "booking.js", "script.js"]:
         assert not re.search(r"[\w.+-]+@[\w-]+\.[a-z]{2,}", (SITE / f).read_text(encoding="utf-8")), f"no address in {f}"
-    assert not re.search(r"[\w.+-]+@[\w-]+\.\w+", PAGE), "no email address until she gives one"
+    assert not re.search(r"[\w.+-]+@[\w-]+\.\w+", PAGE), "the page reads her address from config.json"
     readme = (SITE / "README.md").read_text(encoding="utf-8")
     assert "## Placeholders to fill in" in readme
 
@@ -435,3 +439,70 @@ def test_her_december_photos_are_placed():
         assert (SITE / f).stat().st_size < 300_000, f
     for f in ["shop-shelves-6", "shop-shelves-7", "treatment-table-bowls", "treatment-room"]:
         assert (SITE / "images" / f"{f}.webp").is_file(), f"{f} stays available for Swap picture"
+
+
+def test_rsvps_and_messages_go_to_her_email():
+    # set 2026-12-02: the RSVP, Get in touch and mailing list forms open an email to her (texting stays offered too)
+    assert CONFIG["rsvpEmail"] == LINDA_EMAIL
+    assert booking(f"B.settings({{}}, {json.dumps(CONFIG)})") == {"email": LINDA_EMAIL, "form": ""}
+    readme = (SITE / "README.md").read_text(encoding="utf-8") + json.dumps(CONFIG["_README"])
+    assert "not known yet" not in readme and "(as now)" not in readme, "the notes still say her email is unknown"
+
+
+# GitHub Pages: the same files must work under the github.io preview (/sound-vibration-sanctuary/) and at the root
+# of her domain, so nothing may start with "/" (that would mean the root of yuwakuuu.github.io in the preview).
+SITE_FILES = ["index.html", "list.html", "style.css", "script.js", "booking.js"]
+
+
+def test_her_old_list_address_still_leads_to_the_prices():
+    # her GoDaddy site's price list was at /list; Pages serves list.html there, in the preview and on her domain
+    page = (SITE / "list.html").read_text(encoding="utf-8")
+    assert 'content="0; url=./#sessions"' in page and "location.replace('./#sessions')" in page
+    assert 'href="./#sessions"' in page and 'id="sessions"' in PAGE
+
+
+def local_refs(text: str) -> list[str]:
+    refs = re.findall(r'(?:href|src|content)\s*=\s*"([^"]*)"', text)
+    refs += re.findall(r"url\(\s*['\"]?([^'\")]+)", text)
+    refs += re.findall(r"""(?:fetch|getJSON)\(\s*['"]([^'"]+)""", text)
+    # page-local files only: no web addresses, links (mailto/sms/tel/data), anchors or plain meta words
+    return [r for r in refs if re.search(r"\.(html|webp|png|jpe?g|css|js|json|svg|ico|woff2?)$", r)
+            and not re.match(r"(?i)(https?:)?//|mailto:|sms:|tel:|data:", r)]
+
+
+def test_paths_work_in_the_preview_and_at_her_domain():
+    for f in SITE_FILES:
+        refs = local_refs((SITE / f).read_text(encoding="utf-8"))
+        rooted = [r for r in refs if r.startswith("/")]
+        assert not rooted, f"{f} has root paths that break under /sound-vibration-sanctuary/: {rooted}"
+        for r in refs:
+            assert (SITE / r).is_file(), f"{f} links {r}, which is missing"
+    assert len(local_refs(PAGE)) > 20
+    for f in ["script.js", "booking.js"]:
+        assert re.search(r"""['"]data/(config|schedule)\.json['"]""", (SITE / f).read_text(encoding="utf-8"))
+
+
+def test_canonical_and_share_tags_point_at_her_domain():
+    link = {a.get("rel"): a.get("href") for a in tags("link")}
+    meta = {a.get("property"): a.get("content") for a in tags("meta") if a.get("property")}
+    assert link["canonical"] == DOMAIN
+    assert meta["og:url"] == DOMAIN and meta["og:image"] == DOMAIN + "og.jpg"
+    assert (SITE / "og.jpg").is_file()
+    schema = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', PAGE, re.S).group(1))
+    assert schema["url"] == DOMAIN
+
+
+def test_ready_for_github_pages_without_taking_her_domain_yet():
+    assert (SITE / ".nojekyll").is_file(), "Pages serves the files exactly as they are"
+    # A CNAME file would make Pages answer only on her domain, which still points at GoDaddy: it waits for GO-LIVE.md
+    assert not (SITE / "CNAME").exists(), "add CNAME only at the DNS switch (GO-LIVE.md)"
+    golive = (SITE / "GO-LIVE.md").read_text(encoding="utf-8")
+    for ip in ["185.199.108.153", "185.199.109.153", "185.199.110.153", "185.199.111.153"]:
+        assert ip in golive
+    for words in ["yuwakuuu.github.io", "WebsiteBuilder Site", "paylinks.commerce.godaddy.com", "_dmarc",
+                  "_domainconnect", "https://yuwakuuu.github.io/sound-vibration-sanctuary/"]:
+        assert words in golive, words
+    # nothing private is published with the site
+    tracked = subprocess.run(["git", "ls-files"], cwd=SITE, capture_output=True, text=True).stdout.split()
+    if tracked:
+        assert not [t for t in tracked if re.search(r"(^|/)(\.env|.*\.key|.*\.pem|secrets?\.|credentials|brain/)", t)]

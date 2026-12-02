@@ -1,5 +1,24 @@
 # Changes
 
+## 2026-12-02: ready for GitHub Pages, her email set (job #440)
+
+Safe prep only: DNS, GoDaddy and her current site are untouched. The domain switch is written up in `GO-LIVE.md`.
+
+- **Her email**: `data/config.json` `rsvpEmail` is `lindahussdogmom@gmail.com`, so the RSVP form opens an email to her
+  (and still offers the text to 480-265-6136), and Get in touch and the mailing list open an email to her. The notes
+  in `config.json` and the README no longer say her email is unknown.
+- **Hosting**: `.nojekyll` (Pages serves the files as they are); every path was already relative, so the page works
+  in the preview (https://yuwakuuu.github.io/sound-vibration-sanctuary/) and at her domain's root. No `CNAME` file
+  yet, on purpose (`GO-LIVE.md`, step 4).
+- **Her old `/list` address** (her price list on the GoDaddy site): `list.html` sends it to the sessions and prices.
+- **Old site check**: her live site was backed up read-only to `C:\Dev\_backups\soundvibrationsanctuary-live-2026-12-02\`
+  (pages, pictures, screenshots, `NOTES.md`). Nothing of hers is missing from the new site; her original "Our story"
+  text is the only thing not shown, because her new story (job #439) replaced it.
+- **Checked**: tests (31 pass, five new: her email, relative paths, share tags, Pages readiness, `/list`), and the
+  page in headless Chrome at 390px and 1366px, at the domain root and under `/sound-vibration-sanctuary/`: calendar,
+  spots left, dog rule, totals, RSVP email and text, both forms, menu, map, directions, gong notes, QHHT, the
+  singing bowl, every image and link.
+
 ## 2026-12-02: Linda's new content (job #439)
 
 Adrian was away, so these choices were made on his behalf. Nothing was deployed, published or sent; only the local
