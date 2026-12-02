@@ -492,10 +492,10 @@ def test_canonical_and_share_tags_point_at_her_domain():
     assert schema["url"] == DOMAIN
 
 
-def test_ready_for_github_pages_without_taking_her_domain_yet():
+def test_ready_for_github_pages_on_her_domain():
     assert (SITE / ".nojekyll").is_file(), "Pages serves the files exactly as they are"
-    # A CNAME file would make Pages answer only on her domain, which still points at GoDaddy: it waits for GO-LIVE.md
-    assert not (SITE / "CNAME").exists(), "add CNAME only at the DNS switch (GO-LIVE.md)"
+    # Her domain is switched to GitHub Pages (2026-12-02): the CNAME file says which domain Pages answers on
+    assert (SITE / "CNAME").read_text(encoding="utf-8").strip() == "soundvibrationsanctuary.com"
     golive = (SITE / "GO-LIVE.md").read_text(encoding="utf-8")
     for ip in ["185.199.108.153", "185.199.109.153", "185.199.110.153", "185.199.111.153"]:
         assert ip in golive
