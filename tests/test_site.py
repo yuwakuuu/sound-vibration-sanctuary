@@ -30,7 +30,8 @@ INSTAGRAM = "https://www.instagram.com/soundvibrationsanctuary/"
 # Linda, 2026-11-27: her busy photos (the group shot of all her instruments with the hanging mandala, the full rooms and
 # the crowded shelves) suit Instagram; the site wants calm, tight shots. They stay in images/ but aren't shown.
 BUSY = ["sound-room-bowls-gongs", "sound-bath-room", "gongs-and-bowls", "practitioner-gongs", "crystal-layout-table",
-        "shop-shelves-1", "shop-shelves-2", "shop-shelves-3", "shop-shelves-4", "shop-shelves-5"]
+        "shop-shelves-1", "shop-shelves-2", "shop-shelves-3", "shop-shelves-4", "shop-shelves-5",
+        "shop-shelves-6", "shop-shelves-7", "treatment-table-bowls"]   # the last three: her 2026-12-02 photos, whole
 GENERATED = {"images/hero.webp", "images/dog.webp", "images/oracle.webp"}   # made on this PC (README)
 
 
@@ -138,9 +139,9 @@ def test_her_photos_are_used():
     for stone in ["Aquamarine", "Celestite", "Fluorite", "Garnet", "Herkimer Diamonds", "Quartz crystals", "Rhodochrosite"]:
         slug = stone.lower().replace(" ", "-")
         assert f"images/crystals/{slug}.webp" in srcs and f"<figcaption>{stone}</figcaption>" in PAGE
-    # the treatment room, her portrait, and her calm close-ups (2026-11-27: Tibetan bowls, a crystal singing bowl, the
-    # lotus panel over the sage table, the crystals on her layout table)
-    for f in ["treatment-room", "practitioner-crystal-bowls", "tibetan-bowls", "crystal-singing-bowl", "shop-lotus-panel",
+    # her portrait and her calm close-ups (2026-11-27: Tibetan bowls, a crystal singing bowl, the lotus panel over the
+    # sage table, the crystals on her layout table; 2026-12-02: the bowls on the treatment table, IMG_4089)
+    for f in ["singing-bowls-on-table", "practitioner-crystal-bowls", "tibetan-bowls", "crystal-singing-bowl", "shop-lotus-panel",
               "crystal-layout-close-up"]:
         assert f"images/{f}.webp" in srcs, f
     for a in imgs:
@@ -200,7 +201,7 @@ def test_rsvp_form_takes_no_payment_and_states_the_rules():
     assert not re.search(r"cc-|card number|cvv|cvc|expir|stripe|paypal", PAGE, re.I), "no online payment"
     assert "pay in person" in PAGE.lower() and "Nothing is charged online" in PAGE
     assert "One dog of any size, or two dogs that weigh 30 lb or less together" in PAGE
-    assert "Past Life Regression" in PAGE and "Coming soon" in PAGE
+    assert "Past Life Regression" in PAGE and "Coming January 2027" in PAGE
     assert "QHHT, the Quantum Healing Hypnosis Technique developed by Dolores Cannon" in PAGE
     assert "Linda practises it the proper, certified QHHT way" in PAGE
     # what visitors read: no claim that Dolores Cannon taught her personally, and no medical claims or promises
@@ -372,3 +373,65 @@ def test_no_shop_tab_she_does_not_sell_online():
     assert 'id="shop"' in PAGE and "Mon to Fri, 11 am to 2 pm" in PAGE
     assert 'href="#shop">Visit us in the shop</a>' in PAGE
     assert not re.search(r"order online|online order|add to cart|checkout", PAGE, re.I)
+
+
+GONG_NOTE = ("<strong>A note about the gong.</strong> Our sound healing meditations include a gong that sends a deep, "
+             "resonant wave of sound and vibration through the room. The sound can build quickly and become quite loud. "
+             "If you have combat-related PTSD or are sensitive to sudden loud sounds, please attend only if you feel "
+             "comfortable with the gong being part of your meditation.")
+
+
+def section(sid: str) -> str:
+    return re.search(rf'<section[^>]*id="{sid}".*?</section>', PAGE, re.S).group(0)
+
+
+def test_her_gong_note_is_with_the_sessions_and_the_booking():
+    # Linda, 2026-12-02: a gentle, visible notice where sessions are described and where people book
+    assert PAGE.count(GONG_NOTE) == 2
+    assert GONG_NOTE in section("sessions") and GONG_NOTE in section("rsvp")
+
+
+def test_qhht_is_coming_january_2027_and_cannot_be_booked_yet():
+    # Linda, 2026-12-02: "For the QHHT can you put coming January 2027?"
+    shown = re.sub(r"<!--.*?-->", "", PAGE, flags=re.S)
+    assert "coming soon" not in shown.lower(), "QHHT now has a date"
+    soon = re.search(r'<div class="soon">.*?</div>\s*<a[^>]*>[^<]*</a>', shown, re.S).group(0)
+    assert '<span class="soon-tag">Coming January 2027</span>' in soon
+    assert "$" not in soon and "Book this" not in soon and "#rsvp" not in soon, "no price or booking for QHHT yet"
+    assert "<option>Past Life Regression (coming January 2027)</option>" in PAGE
+    assert "QHHT" not in re.search(r'<script type="application/ld\+json">(.*?)</script>', PAGE, re.S).group(1)
+
+
+def test_her_story_in_her_own_words():
+    about = section("about")
+    for words in ["I created Sound Vibration Sanctuary in Apache Junction to serve others",
+                  "Learning to meditate during the Life Coach program at Southwest Institute of Healing Arts (SWIHA)",
+                  "Music has been part of my life since I was three. Being clairaudient",
+                  "while I was experiencing ankle inflammation. It subsided within a few days and hasn't returned.",
+                  "share our best energy with people and pets whom we love",
+                  "With love, Linda Huss",
+                  "Owner and Sound Healing Practitioner at Sound Vibration Sanctuary",
+                  "Certified Crystal Practitioner and graduate of Hibiscus Moon Academy",
+                  "Graduate of the Life Coach program at Southwest Institute of Healing Arts (SWIHA)"]:
+        assert words in about, words
+    assert "born from a personal journey" not in PAGE, "the old story is replaced by hers"
+    # her ankle story is her own experience, never a promise: no health claims added anywhere
+    assert not re.search(r"\b(cures?|heals? your|guaranteed?|treats? (pain|inflammation))\b",
+                         re.sub(r"<!--.*?-->", "", PAGE, flags=re.S), re.I)
+
+
+def test_her_sound_meditation_description():
+    card = re.search(r"<h3>Group sound meditation</h3>.*?</article>", PAGE, re.S).group(0)
+    assert ("Settle into deep relaxation with crystal singing bowls, Tibetan bowls, gongs, and the ocean drum. Let their "
+            "gentle rhythms guide your meditation as you explore harmony between heart and mind.") in card
+
+
+def test_her_december_photos_are_placed():
+    srcs = {a["src"]: a for a in tags("img")}
+    for f in ["images/singing-bowls-on-table.webp", "images/crystals/amethyst-geode.webp",
+              "images/crystals/ammonite-and-spheres.webp", "images/crystals/agate-slice.webp",
+              "images/crystals/tumbled-stones.webp"]:
+        assert f in srcs and len(srcs[f]["alt"]) > 30, f
+        assert (SITE / f).stat().st_size < 300_000, f
+    for f in ["shop-shelves-6", "shop-shelves-7", "treatment-table-bowls", "treatment-room"]:
+        assert (SITE / "images" / f"{f}.webp").is_file(), f"{f} stays available for Swap picture"

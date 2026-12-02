@@ -66,6 +66,9 @@ headings and Quicksand for the text (Quicksand is the font her current site uses
   cut from it. Swap any of them in the builder when she has her own. The schema's `image` is a real photo of her
   place (`images/tibetan-bowls.webp`), not a generated one.
 
+- **Her December content** (2026-12-02): three photos, the gong note, her own "Our story", QHHT in January 2027
+  and her Sound Meditation description. What went where is in `CHANGES.md`.
+
 ## Which picture is where
 Each spot crops its picture to a fixed shape, so a new photo fits best when its subject sits in the middle of that
 shape. In the builder, use Swap picture (its launch check then fills in the new picture's size). By hand, put a WebP
@@ -78,17 +81,17 @@ change the `preload` line in the `<head>`.
 | Group sound meditation | `tibetan-bowls.webp` (IMG_3808: three Tibetan bowls) | 4:3 |
 | Private sound healing | `crystal-singing-bowl.webp` (IMG_3816: one crystal bowl) | 4:3 |
 | Sound meditation with your dog | `dog.webp` (made on this PC) | 4:3 |
-| On-body Tibetan bowl vibration | `treatment-room.webp` | 4:3 |
+| On-body Tibetan bowl vibration | `singing-bowls-on-table.webp` (IMG_4089: bowls on the treatment table) | 4:3 |
 | Chakra reading & balancing | `crystal-layout-close-up.webp` (from IMG_3522) | 4:3 |
 | Oracle card reading | `oracle.webp` (made on this PC) | 4:3 |
 | The shop | `shop-lotus-panel.webp` (IMG_3812: lotus panel over the sage table) | 4:5, tall |
 | Our story | `practitioner-crystal-bowls.webp` (Linda with the bowls) | 4:5, tall |
-| Crystals in the shop | `crystals/*.webp` | square |
+| Crystals in the shop | `crystals/*.webp` (the last four are tight crops of IMG_4321/4322, her shop shelves) | square |
 
 ## On the page
 Header with her logo and an RSVP button, a hero with "Hear a singing bowl" (a soft bowl tone made in the browser, only when
 clicked), a welcome quote and three pillars, sessions and prices (each "Book this" picks that session in the form),
-a "coming soon" note for Past Life Regression (QHHT), the December calendar and RSVP form, crystal classes and
+a note about the gong (with the sessions and again at the RSVP), a "Coming January 2027" note for Past Life Regression (QHHT), the December calendar and RSVP form, crystal classes and
 the Spiritual Wellness 101 dates, the crystals in the shop, the shop (crystals, specimens, gifts, jewelry) with its hours, what to expect, her story with her credentials, gift cards, a reviews
 area, hours, phone and location with a map and directions, a message form, a mailing list signup, Instagram and Facebook links, and a
 footer with the TMP credit. It has LocalBusiness schema (HealthAndBeautyBusiness, with her real prices as offers),

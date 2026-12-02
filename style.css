@@ -360,3 +360,8 @@ button.cal-day.is-picked i { background: var(--white); }
 .class-item h3 { justify-content: flex-start; }
 .class-item h3 .price { order: 2; }
 .care-note { max-width: 46em; margin: 12px auto 0; text-align: center; color: var(--muted); font-size: .9rem; font-style: italic; }
+
+/* Linda's gentle note about the gong (sessions and RSVP) */
+.gong-note { max-width: 46em; margin: 0 auto 32px; background: var(--white); border: 1px solid var(--line); border-left: 4px solid var(--lavender); border-radius: 18px; padding: 16px 20px; }
+.gong-note p { margin: 0; color: var(--muted); font-size: .95rem; }
+.gong-note strong { color: var(--plum); }
