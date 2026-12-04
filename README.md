@@ -93,15 +93,16 @@ Header with her logo and an RSVP button, a hero with "Hear a singing bowl" (a so
 clicked), a welcome quote and three pillars, sessions and prices (each "Book this" picks that session in the form),
 a note about the gong (with the sessions and again at the RSVP), a "Coming January 2027" note for Past Life Regression (QHHT), the December calendar and RSVP form, crystal classes and
 the Spiritual Wellness 101 dates, the crystals in the shop, the shop (crystals, specimens, gifts, jewelry) with its hours, what to expect, her story with her credentials, gift cards, a reviews
-area, hours, phone and location with a map and directions, a message form, a mailing list signup, Instagram and Facebook links, and a
+area, hours, phone and location with a map and directions, a message form, a text list signup (announcements by text), Instagram and Facebook links, and a
 footer with the TMP credit. It has LocalBusiness schema (HealthAndBeautyBusiness, with her real prices as offers),
 share tags, labelled forms, a skip link, visible focus, support for reduced motion, and it is mobile-first.
 
 ## The RSVP calendar (December sound meditations)
 Visitors see the month, the sessions on each day, and the spots left out of the capacity (and the dog spots on
-Sundays). They pick a session and RSVP with their name, email, phone, number of people, dogs (none, 1 or 2, with
-weights) and notes. The form checks the group size, the spots left and the dog rule before sending. Nothing is paid
-online: the form shows the total to pay in person.
+Sundays). They pick a session and RSVP with their name, mobile phone (required: Linda texts her guests), email
+(optional), number of people, dogs (none, 1 or 2, with weights), notes, and an unticked "Text me announcements too"
+opt-in. The form checks the group size, the spots left and the dog rule before sending. Nothing is paid online: the
+form shows the total to pay in person.
 
 **The dates are in `data/schedule.json`.** Edit it in Notepad or on GitHub and the site updates after the push:
 - one line per session: `date`, `start`/`end` (24-hour Arizona time), `title`, `price` per person, `capacity`,
@@ -112,7 +113,7 @@ online: the form shows the total to pay in person.
 **Where RSVPs go is set in one place: `data/config.json`** (never put a made-up address there):
 - `rsvpEmail`: Linda's email address, **lindahussdogmom@gmail.com** (set 2026-12-02, the address she gave). The
   RSVP form opens the visitor's email app addressed to her with the RSVP filled in (mailto), and also offers to text
-  it to 480-265-6136. The "Get in touch" and mailing list forms use it too (a `data-email` on those forms, as
+  it to 480-265-6136. The "Get in touch" and text list forms use it too (a `data-email` on those forms, as
   before, still takes priority);
 - `rsvpFormKey` (optional): a free **Web3Forms access key** (web3forms.com: enter her email, the key arrives by
   email) or a **Formspree form link** (`https://formspree.io/f/...`). RSVPs then go straight to her inbox, and
@@ -144,13 +145,14 @@ The site is served by GitHub Pages from the `main` branch root of `yuwakuuu/soun
 https://yuwakuuu.github.io/sound-vibration-sanctuary/. Every path in the page is relative (`style.css`,
 `images/...`, `data/schedule.json`), so the same files work under that `/sound-vibration-sanctuary/` preview and at
 the root of soundvibrationsanctuary.com; `.nojekyll` makes Pages serve the files exactly as they are. Moving her
-domain over (DNS records, order, rollback, checks) is in `GO-LIVE.md`. There is deliberately **no `CNAME` file yet**:
-with one, Pages would switch to her domain before the DNS points here.
+domain over (DNS records, order, rollback, checks) is in `GO-LIVE.md`. Her domain has pointed here since 2026-12-02:
+the `CNAME` file (`soundvibrationsanctuary.com`) tells Pages to answer on it, so keep it.
 
 ## Tests
 `tests/test_site.py`: the rebrand is complete, her real facts and prices are on the page, unknowns are placeholders,
 the schema is valid, every picture is there with alt text and its real size, the calm photos lead (none of the busy
-ones Linda said suit Instagram better), RSVPs go to her email, the paths work on GitHub Pages and at her domain, and
+ones Linda said suit Instagram better), RSVPs go to her email, every form needs a phone number (normal US formats
+in, junk out) and leaves the email optional, the paths work on GitHub Pages and at her domain, and
 the page opens and saves cleanly in the website builder. Run it with TOB's Python:
 
     C:\Users\ayala\Projects\TOB-OS\.venv\Scripts\python.exe -m pytest tests -q

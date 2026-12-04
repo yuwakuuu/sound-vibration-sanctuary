@@ -1,7 +1,13 @@
 # Go live on soundvibrationsanctuary.com
 
-Prepared 2026-12-02 (job #440). **Nothing in this file has been done yet.** DNS, GoDaddy and her current site are
-untouched. Her current GoDaddy site is backed up (read-only copy) in
+**Status, 2026-12-04 (job #457): the switch is done.** Her domain resolves to GitHub Pages (the four 185.199.x.153
+addresses; `www` is an alias of yuwakuuu.github.io), https://soundvibrationsanctuary.com/ is served by GitHub.com, and
+the repo has the `CNAME` file, so keep it. Publishing a change now means pushing to `main`; Pages updates her domain
+within a few minutes. Her GoDaddy Website Builder site stays as the rollback (below): never delete, unpublish or
+cancel it.
+
+Prepared 2026-12-02 (job #440), before the switch; the steps are kept as the record and for the rollback. When it was
+written, DNS, GoDaddy and her current site were untouched. Her current GoDaddy site is backed up (read-only copy) in
 `C:\Dev\_backups\soundvibrationsanctuary-live-2026-12-02\` (see `NOTES.md` there).
 
 ## Where the new site is now
@@ -77,8 +83,8 @@ Her GoDaddy site comes back as soon as DNS updates (up to the 1-hour TTL).
   http://soundvibrationsanctuary.com/ and https://www.soundvibrationsanctuary.com/ both land on it.
 - `curl -I https://soundvibrationsanctuary.com/` says `server: GitHub.com`.
 - On a phone: the calendar shows the next sessions with spots left, an RSVP opens an email to
-  lindahussdogmom@gmail.com and offers the text to 480-265-6136; Get in touch and the mailing list open an email;
-  the map and Directions work; the singing bowl plays.
+  lindahussdogmom@gmail.com and offers the text to 480-265-6136; Get in touch and the text list need a phone number
+  (email optional), open an email and offer a text; the map and Directions work; the singing bowl plays.
 - https://soundvibrationsanctuary.com/og.jpg loads (the link preview picture), and a shared link shows it.
 - The records to keep are still there: `nslookup -type=cname pay.soundvibrationsanctuary.com 8.8.8.8`
   (paylinks.commerce.godaddy.com), `nslookup -type=txt _dmarc.soundvibrationsanctuary.com 8.8.8.8`.

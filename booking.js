@@ -51,7 +51,20 @@
     return '';
   };
 
+  // A US phone number as people type it (480-265-6136, (480) 265-6136, 480.265.6136, 4802656136, +1 480 265 6136).
+  // Returns it as 480-265-6136, or '' when it isn't a real-looking US number. script.js has the same rule for the
+  // other forms (keep the two in step; a test checks they match).
+  B.usPhone = function (raw) {
+    var t = String(raw || '').trim();
+    if (!/^\+?[\d\s().-]+$/.test(t)) return '';
+    var d = t.replace(/\D/g, '');
+    if (d.length === 11 && d.charAt(0) === '1') d = d.slice(1);
+    if (!/^[2-9]\d{2}[2-9]\d{6}$/.test(d) || /^(\d)\1{9}$/.test(d) || /^[2-9]11|^\d{3}[2-9]11/.test(d)) return '';
+    return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+  };
+
   // Checks a whole RSVP against the session. Returns a list of {field, message}; empty means it can be sent.
+  // Linda texts her guests, so the phone is required and the email is optional (checked only when given).
   B.check = function (s, r) {
     var errs = [];
     var add = function (field, message) { errs.push({ field: field, message: message }); };
@@ -59,8 +72,10 @@
     if (B.isPast(s, r.now)) add('slot', 'That session has already started. Please pick another date.');
     else if (B.isFull(s)) add('slot', 'That session is full. Please pick another date, or text us to join the waiting list.');
     if (!(r.name || '').trim()) add('name', 'Please tell us your name.');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((r.email || '').trim())) add('email', 'Please enter your email address.');
-    if (((r.phone || '').match(/\d/g) || []).length < 10) add('phone', 'Please enter your phone number (10 digits).');
+    var email = (r.email || '').trim(), phone = (r.phone || '').trim();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) add('email', 'That email address doesn’t look right. Please fix it, or leave it empty: it’s optional.');
+    if (!phone) add('phone', 'Please enter your mobile number, so we can text you.');
+    else if (!B.usPhone(phone)) add('phone', 'Please check your phone number: 10 digits, area code first.');
     var people = Math.floor(+r.people);
     var left = B.spotsLeft(s);
     if (!(people >= 1)) add('people', 'How many people are coming (including you)?');
@@ -85,17 +100,33 @@
     var lines = [
       'RSVP: ' + B.label(s),
       'Name: ' + r.name,
-      'Email: ' + r.email,
-      'Phone: ' + r.phone,
-      'People: ' + r.people + ' (' + r.people + ' x $' + s.price + ' = $' + B.total(s, r.people) + ', paid in person)'
+      'Phone: ' + (B.usPhone(r.phone) || r.phone)
     ];
+    if ((r.email || '').trim()) lines.push('Email: ' + r.email.trim());
+    lines.push('People: ' + r.people + ' (' + r.people + ' x $' + s.price + ' = $' + B.total(s, r.people) + ', paid in person)');
     var dogs = +r.dogs || 0;
     if (s.dogs) {
       lines.push('Dogs: ' + (dogs ? dogs + (dogs === 1 ? ' dog' : ' dogs') : 'none') +
         (dogs && (r.dogWeights || []).filter(Boolean).length ? ' (' + r.dogWeights.slice(0, dogs).filter(Boolean).join(' lb, ') + ' lb)' : ''));
     }
+    lines.push('Announcement texts: ' + (r.texts ? 'yes, agreed on the website' : 'no'));
     if ((r.notes || '').trim()) lines.push('Notes: ' + r.notes.trim());
     return lines.join('\n');
+  };
+
+  // What a form service (Web3Forms or Formspree) receives. "email" is only sent when the guest gave one: the services
+  // use it as the reply-to (and for any auto-reply), and an empty one could be refused. The phone is always in it.
+  B.payload = function (s, r) {
+    var p = {
+      subject: 'RSVP: ' + B.label(s), from_name: 'Sound Vibration Sanctuary website',
+      session: B.label(s), date: s.date, time: B.time12(s.start), name: r.name, phone: B.usPhone(r.phone) || r.phone,
+      people: r.people, total: '$' + B.total(s, r.people) + ' (paid in person)',
+      dogs: s.dogs ? String(r.dogs) : 'n/a', dog_weights_lb: r.dogs ? (r.dogWeights || []).slice(0, r.dogs).join(', ') : '',
+      announcement_texts: r.texts ? 'yes' : 'no',
+      notes: (r.notes || '').trim(), message: B.summary(s, r)
+    };
+    if ((r.email || '').trim()) p.email = r.email.trim();
+    return p;
   };
 
   B.smsLink = function (phone, body) { return 'sms:+1' + String(phone).replace(/\D/g, '').slice(-10) + '?&body=' + encodeURIComponent(body); };
@@ -310,7 +341,7 @@
     return {
       name: $('r-name').value.trim(), email: $('r-email').value.trim(), phone: $('r-phone').value.trim(),
       people: peopleIn.value, dogs: dogCount(), dogWeights: [$('r-dog1').value.trim(), $('r-dog2').value.trim()],
-      notes: $('r-notes').value
+      texts: $('r-texts').checked, notes: $('r-notes').value
     };
   }
 
@@ -341,13 +372,7 @@
       form.reset(); picked = null; slotSel.value = ''; syncForm();
     };
     if (!dest) { fallback(s, r, 'Almost done!'); return; }
-    var payload = {
-      subject: 'RSVP: ' + B.label(s), from_name: 'Sound Vibration Sanctuary website',
-      session: B.label(s), date: s.date, time: B.time12(s.start), name: r.name, email: r.email, phone: r.phone,
-      people: r.people, total: '$' + B.total(s, r.people) + ' (paid in person)',
-      dogs: s.dogs ? String(r.dogs) : 'n/a', dog_weights_lb: r.dogs ? r.dogWeights.slice(0, r.dogs).join(', ') : '',
-      notes: r.notes.trim(), message: B.summary(s, r)
-    };
+    var payload = B.payload(s, r);
     if (dest.key) payload.access_key = dest.key;
     var btn = form.querySelector('button[type=submit]');
     btn.disabled = true;

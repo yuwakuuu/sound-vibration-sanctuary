@@ -28,8 +28,20 @@
   });
 
   // Forms: they open an email to the sanctuary once its address is set, either in data-email on the <form> or once
-  // for the whole site as "rsvpEmail" in data/config.json (the same setting the RSVP calendar uses).
-  // Until then they say so plainly and point to her phone (texting is best), so no message is ever silently lost.
+  // for the whole site as "rsvpEmail" in data/config.json (the same setting the RSVP calendar uses), and offer the
+  // same message as a ready-made text to her phone. Until the address is set they offer only the text, so no message
+  // is ever silently lost. Linda texts people, so the phone number is required and the email is optional.
+  var SHOP_PHONE = '480-265-6136';
+  // A US phone number as people type it; returns it as 480-265-6136, or '' when it isn't one. The same rule as
+  // B.usPhone in booking.js (keep the two in step; a test checks they match).
+  function usPhone(raw) {
+    var t = String(raw || '').trim();
+    if (!/^\+?[\d\s().-]+$/.test(t)) return '';
+    var d = t.replace(/\D/g, '');
+    if (d.length === 11 && d.charAt(0) === '1') d = d.slice(1);
+    if (!/^[2-9]\d{2}[2-9]\d{6}$/.test(d) || /^(\d)\1{9}$/.test(d) || /^[2-9]11|^\d{3}[2-9]11/.test(d)) return '';
+    return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+  }
   var siteEmail = '';
   if (window.fetch) {
     fetch('data/config.json', { cache: 'no-cache' })
@@ -40,38 +52,64 @@
       })
       .catch(function () {});
   }
-  function status(form, text) { var s = form.querySelector('.form-status'); if (s) s.textContent = text; }
+  // The status line under a form, with an optional link at the end (built as elements, so nothing typed becomes HTML)
+  function status(form, text, link) {
+    var s = form.querySelector('.form-status');
+    if (!s) return;
+    s.textContent = text;
+    if (!link) return;
+    var a = document.createElement('a');
+    a.href = link.href;
+    a.textContent = link.text;
+    s.appendChild(a);
+    s.appendChild(document.createTextNode('.'));
+  }
   function wire(form, subject, body) {
     if (!form) return;
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      var name = form.querySelector('[name=name]');
+      if (name && !name.value.trim()) { status(form, 'Please tell us your name.'); name.focus(); return; }
+      var phone = form.querySelector('[name=phone]');
+      if (phone && !usPhone(phone.value)) {
+        status(form, phone.value.trim() ? 'Please check your phone number: 10 digits, area code first.' : 'Please enter your mobile number, so we can text you.');
+        phone.focus();
+        return;
+      }
       var email = form.querySelector('input[type=email]');
-      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
-        status(form, 'Please enter your email address.');
+      if (email && email.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
+        status(form, 'That email address doesn’t look right. Please fix it, or leave it empty: it’s optional.');
         email.focus();
         return;
       }
-      var name = form.querySelector('[name=name]');
-      if (name && !name.value.trim()) { status(form, 'Please tell us your name.'); name.focus(); return; }
+      var text = body(form);
+      var sms = { href: 'sms:+1' + SHOP_PHONE.replace(/\D/g, '') + '?&body=' + encodeURIComponent(text), text: 'text it to ' + SHOP_PHONE };
       var to = (form.getAttribute('data-email') || '').trim() || siteEmail;
       if (!to) {
-        status(form, 'Thank you! Online messages are not connected yet, so please text 480-265-6136 and we will get back to you.');
+        status(form, 'Thank you! Online messages are not connected yet, so please ', sms);
         return;
       }
-      window.location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject(form)) + '&body=' + encodeURIComponent(body(form));
-      status(form, 'Thank you! Your email app is opening with your message ready to send.');
+      window.location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject(form)) + '&body=' + encodeURIComponent(text);
+      status(form, 'Thank you! Your email app is opening with your message ready to send. Or ', sms);
     });
   }
   var val = function (form, n) { var f = form.querySelector('[name=' + n + ']'); return f ? f.value.trim() : ''; };
+  var line = function (label, v) { return v ? '\n' + label + ': ' + v : ''; };   // left out when empty (the email is optional)
+  var texts = function (form) { var c = form.querySelector('[name=texts]'); return c && c.checked; };
   wire(document.getElementById('book-form'),
     function (f) { return 'Booking request: ' + val(f, 'session'); },
     function (f) {
-      return 'Name: ' + val(f, 'name') + '\nEmail: ' + val(f, 'email') + '\nPhone: ' + val(f, 'phone') +
-        '\nInterested in: ' + val(f, 'session') + '\n\n' + val(f, 'message');
+      return 'Name: ' + val(f, 'name') + '\nPhone: ' + usPhone(val(f, 'phone')) + line('Email', val(f, 'email')) +
+        '\nInterested in: ' + val(f, 'session') +
+        '\nAnnouncement texts: ' + (texts(f) ? 'yes, agreed on the website' : 'no') + '\n\n' + val(f, 'message');
     });
   wire(document.getElementById('news-form'),
-    function () { return 'Please add me to the mailing list'; },
-    function (f) { return 'Please add ' + val(f, 'email') + ' to the Sound Vibration Sanctuary mailing list.'; });
+    function () { return 'Please add me to the text list'; },
+    function (f) {
+      return 'Please add me to the Sound Vibration Sanctuary text list for announcements.\nPhone: ' + usPhone(val(f, 'phone')) +
+        line('Email', val(f, 'email')) + '\nI agreed on the website to receive text messages and announcements from ' +
+        'Sound Vibration Sanctuary (message and data rates may apply; reply STOP to opt out).';
+    });
 
   // "Hear a singing bowl": a soft bowl tone made in the browser (no sound files), only when asked
   var bowl = document.getElementById('bowl');

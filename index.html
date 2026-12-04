@@ -246,12 +246,13 @@
             <p class="field-error" id="err-slot"></p></div>
           <div class="form-row">
             <div class="field"><label for="r-name">Name</label><input id="r-name" name="name" autocomplete="name" required aria-describedby="err-name"><p class="field-error" id="err-name"></p></div>
-            <div class="field"><label for="r-email">Email</label><input id="r-email" name="email" type="email" autocomplete="email" required aria-describedby="err-email"><p class="field-error" id="err-email"></p></div>
+            <div class="field"><label for="r-email">Email (optional)</label><input id="r-email" name="email" type="email" autocomplete="email" aria-describedby="err-email"><p class="field-error" id="err-email"></p></div>
           </div>
           <div class="form-row">
-            <div class="field"><label for="r-phone">Phone</label><input id="r-phone" name="phone" type="tel" autocomplete="tel" required aria-describedby="err-phone"><p class="field-error" id="err-phone"></p></div>
+            <div class="field"><label for="r-phone">Mobile phone</label><input id="r-phone" name="phone" type="tel" autocomplete="tel" required aria-describedby="err-phone"><p class="field-error" id="err-phone"></p></div>
             <div class="field"><label for="r-people">People, including you</label><input id="r-people" name="people" type="number" inputmode="numeric" min="1" max="10" value="1" required aria-describedby="err-people"><p class="field-error" id="err-people"></p></div>
           </div>
+          <label class="consent" for="r-texts"><input type="checkbox" id="r-texts" name="texts" value="yes"><span><strong>Text me announcements too.</strong> I agree to receive text messages and announcements from Sound Vibration Sanctuary. Message and data rates may apply. Reply STOP to opt out.</span></label>
           <fieldset class="dogs" id="r-dogbox" aria-describedby="r-dognote err-dogs">
             <legend>Dogs</legend>
             <p class="form-note" id="r-dognote">Dogs come to the Sunday sessions.</p>
@@ -478,10 +479,10 @@
         <form class="form" id="book-form" data-email="" novalidate>
           <div class="form-row">
             <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required></div>
-            <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+            <div class="field"><label for="f-email">Email (optional)</label><input id="f-email" name="email" type="email" autocomplete="email"></div>
           </div>
           <div class="form-row">
-            <div class="field"><label for="f-phone">Phone (optional)</label><input id="f-phone" name="phone" type="tel" autocomplete="tel"></div>
+            <div class="field"><label for="f-phone">Mobile phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" required></div>
             <div class="field"><label for="f-session">I'm interested in</label>
               <select id="f-session" name="session">
                 <option>Group sound meditation</option>
@@ -497,6 +498,7 @@
                 <option>Something else</option>
               </select></div>
           </div>
+          <label class="consent" for="f-texts"><input type="checkbox" id="f-texts" name="texts" value="yes"><span><strong>Text me announcements too.</strong> I agree to receive text messages and announcements from Sound Vibration Sanctuary. Message and data rates may apply. Reply STOP to opt out.</span></label>
           <div class="field"><label for="f-msg">Message</label><textarea id="f-msg" name="message" placeholder="Preferred days and times, how many people, any questions"></textarea></div>
           <button class="btn btn-primary" type="submit">Send</button>
           <p class="form-status" role="status" aria-live="polite"></p>
@@ -505,10 +507,13 @@
       <div>
         <div class="newsletter">
           <h3>Stay in tune</h3>
-          <p>Join our mailing list for the latest in sound healing and wellness tips.</p>
+          <p>Join our text list for announcements and the latest in sound healing and wellness tips.</p>
           <form id="news-form" data-email="" novalidate>
-            <label class="sr" for="n-email">Email</label>
-            <input id="n-email" name="email" type="email" autocomplete="email" placeholder="Your email" required>
+            <label class="sr" for="n-phone">Mobile phone</label>
+            <input id="n-phone" name="phone" type="tel" autocomplete="tel" placeholder="Your mobile number" required>
+            <label class="sr" for="n-email">Email (optional)</label>
+            <input id="n-email" name="email" type="email" autocomplete="email" placeholder="Your email (optional)">
+            <p class="form-note">By joining, you agree to receive text messages and announcements from Sound Vibration Sanctuary. Message and data rates may apply. Reply STOP to opt out.</p>
             <button class="btn btn-primary" type="submit">Join</button>
             <p class="form-status" role="status" aria-live="polite"></p>
           </form>

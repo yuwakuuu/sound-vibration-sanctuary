@@ -215,7 +215,7 @@ textarea { min-height: 120px; resize: vertical; }
 .newsletter { background: var(--blush); border-radius: calc(var(--radius) + 6px); padding: clamp(22px, 4vw, 36px); }
 .newsletter h3 { font-size: 1.8rem; }
 .newsletter form { display: grid; gap: 12px; }
-@media (min-width: 520px) { .newsletter form { grid-template-columns: 1fr auto; } .newsletter .form-status { grid-column: 1 / -1; } }
+@media (min-width: 520px) { .newsletter .btn { justify-self: start; } }
 .social { display: inline-flex; align-items: center; gap: 10px; margin-top: 28px; font-weight: 700; text-decoration: none; }
 .social svg { width: 28px; height: 28px; }
 
@@ -326,7 +326,12 @@ button.cal-day.is-picked i { background: var(--white); }
 .total { margin: 0; font-weight: 700; color: var(--plum); background: var(--blush); border-radius: 14px; padding: .8em 1em; }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .form [hidden] { display: none !important; }   /* .form-row and .field are grids, which would override hidden */
-.form .form-status a { font-weight: 700; }
+.form .form-status a, .newsletter .form-status a { font-weight: 700; }
+/* "Text me announcements too": an unticked opt-in by the phone field */
+.consent { display: flex; align-items: flex-start; gap: 10px; font-weight: 500; color: var(--muted); cursor: pointer; }
+.consent strong { color: var(--plum); }
+.consent input { flex: none; width: 20px; height: 20px; min-height: 0; margin: 2px 0 0; padding: 0; accent-color: var(--violet); cursor: pointer; }
+.consent input:focus-visible { outline: 3px solid var(--sand); outline-offset: 2px; box-shadow: none; }
 
 /* Spiritual Wellness 101 (from the poster in the sanctuary) */
 .poster-img { margin-top: 24px; width: 100%; max-width: 420px; border-radius: 18px; box-shadow: var(--shadow); }

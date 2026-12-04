@@ -265,8 +265,85 @@ def test_an_rsvp_is_checked_against_the_session():
     assert fields(friday, ok.replace(now, "Date.UTC(2026, 11, 31)")) == ["slot"], "past sessions can't be booked"
     assert set(fields(friday, "{name: '', email: 'x', phone: '12', people: 1, dogs: 0, now: %s}" % now)) == {
         "name", "email", "phone"}
+    # Linda (2026-12-04): phone/text required, email optional
+    assert fields(friday, ok.replace("'ann@example.com'", "''")) == [], "no email is fine"
+    assert fields(friday, ok.replace("email: 'ann@example.com', ", "")) == []
+    assert fields(friday, ok.replace("'480 555 0100'", "''")) == ["phone"], "the phone is required"
+    assert fields(friday, ok.replace("'480 555 0100'", "'480-CALL-NOW'")) == ["phone"]
     assert booking("B.spotsLeft({capacity: 10, booked: 3})") == 7
     assert booking(f"B.total({sunday}, 3)") == 90
+
+
+GOOD_PHONES = {"4805550123": "480-555-0123", "480-555-0123": "480-555-0123", "(480) 555-0123": "480-555-0123",
+               "480.555.0123": "480-555-0123", "480 555 0123": "480-555-0123", " 480-555-0123 ": "480-555-0123",
+               "+1 480 555 0123": "480-555-0123", "1-480-555-0123": "480-555-0123", "+1 (480) 555-0123": "480-555-0123",
+               "602-265-6136": "602-265-6136", "(520)7654321": "520-765-4321"}
+JUNK_PHONES = ["", "   ", "12", "555-0123", "480-555-012", "480-555-01234", "2480-555-0123", "123-456-7890",
+               "023-456-7890", "480-055-0123", "480-155-0123", "000-000-0000", "222-222-2222", "911-555-0123",
+               "480-911-0123", "480-CALL-NOW", "call me", "480 555 0123 ext 2", "+44 20 7946 0958", "480+555+0123",
+               "abc@example.com"]
+
+
+def test_us_phone_numbers_normal_formats_in_junk_out():
+    got = booking(f"{json.dumps(list(GOOD_PHONES))}.map(B.usPhone)")
+    assert dict(zip(GOOD_PHONES, got)) == GOOD_PHONES
+    got = booking(f"{json.dumps(JUNK_PHONES)}.map(B.usPhone)")
+    assert dict(zip(JUNK_PHONES, got)) == {p: "" for p in JUNK_PHONES}
+
+
+def test_the_other_forms_use_the_same_phone_rule():
+    # script.js (Get in touch, text list) keeps its own copy of B.usPhone from booking.js: the two must not drift
+    body = re.search(r"B\.usPhone = function \(raw\) \{\n(.*?)\n  \};", (SITE / "booking.js").read_text(encoding="utf-8"), re.S)
+    copy = re.search(r"function usPhone\(raw\) \{\n(.*?)\n  \}", (SITE / "script.js").read_text(encoding="utf-8"), re.S)
+    assert body and copy and body.group(1) == copy.group(1)
+
+
+def test_an_rsvp_without_an_email_still_reaches_her_with_the_phone():
+    friday = json.dumps(SCHEDULE["sessions"][0])
+    r = "{name: 'Ann', email: '', phone: '(480) 555 0123', people: 2, dogs: 0, dogWeights: ['', ''], notes: ''}"
+    text = booking(f"B.summary({friday}, {r})")
+    assert "Phone: 480-555-0123" in text and "Email" not in text
+    assert "Announcement texts: no" in text
+    sent = booking(f"B.payload({friday}, {r})")
+    assert "email" not in sent, "an empty email isn't sent to the form service (it is the reply-to there)"
+    assert sent["phone"] == "480-555-0123" and "Phone: 480-555-0123" in sent["message"]
+    assert sent["announcement_texts"] == "no"
+    sms = booking(f"B.smsLink('{PHONE}', B.summary({friday}, {r}))")
+    assert sms.startswith("sms:+14802656136?&body=") and "480-555-0123" in sms
+    r2 = r.replace("email: ''", "email: ' ann@example.com '").replace("notes: ''", "texts: true, notes: ''")
+    assert "Email: ann@example.com" in booking(f"B.summary({friday}, {r2})")
+    sent = booking(f"B.payload({friday}, {r2})")
+    assert sent["email"] == "ann@example.com" and sent["announcement_texts"] == "yes"
+    assert "Announcement texts: yes, agreed on the website" in sent["message"]
+
+
+def form_html(form_id: str) -> str:
+    return re.search(rf'<form [^>]*id="{form_id}".*?</form>', PAGE, re.S).group(0)
+
+
+def test_every_form_needs_a_phone_and_the_email_is_optional():
+    # Linda, 2026-12-04: "Can we make phone/text required and email optional? ... def send out text messages and
+    # announcements via texting."
+    consent = ("I agree to receive text messages and announcements from Sound Vibration Sanctuary. "
+               "Message and data rates may apply. Reply STOP to opt out.")
+    for form_id in ["rsvp-form", "book-form", "news-form"]:
+        form = form_html(form_id)
+        phone = re.search(r'<input [^>]*name="phone"[^>]*>', form).group(0)
+        email = re.search(r'<input [^>]*name="email"[^>]*>', form).group(0)
+        assert 'type="tel"' in phone and " required" in phone, form_id
+        assert " required" not in email, form_id
+        email_id = re.search(r'id="([^"]+)"', email).group(1)
+        assert re.search(rf'<label[^>]+for="{email_id}">Email \(optional\)</label>', form), form_id
+        assert "Phone (optional)" not in form
+    news = form_html("news-form")
+    assert "By joining, you agree to receive text messages and announcements" in news and consent.split(". ", 1)[1] in news
+    assert news.index('name="phone"') < news.index('name="email"')
+    for form_id in ["rsvp-form", "book-form"]:   # an opt-in for announcements, never ticked for them
+        box = re.search(r'<label class="consent"[^>]*>(.*?)</label>', form_html(form_id), re.S).group(1)
+        assert consent in box and "checked" not in box and 'type="checkbox"' in box
+    words = re.sub(r"<[^>]+>", " ", re.sub(r"<!--.*?-->|<script.*?</script>", "", PAGE, flags=re.S))   # what visitors read
+    assert not re.search(r"mailing list|newsletter|we.ll (e-?mail|send you an e-?mail)", words, re.I)
+    assert "Join our text list" in PAGE
 
 
 def test_rsvps_go_to_a_free_form_service_or_fall_back_to_a_text():
