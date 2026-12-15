@@ -9,6 +9,7 @@ Run with TOB's Python (the builder checks need ``tob.sitebuilder``; they're skip
 
 from __future__ import annotations
 
+import html
 import json
 import re
 import shutil
@@ -528,7 +529,7 @@ def test_rsvps_and_messages_go_to_her_email():
 
 # GitHub Pages: the same files must work under the github.io preview (/sound-vibration-sanctuary/) and at the root
 # of her domain, so nothing may start with "/" (that would mean the root of yuwakuuu.github.io in the preview).
-SITE_FILES = ["index.html", "list.html", "style.css", "script.js", "booking.js"]
+SITE_FILES = ["index.html", "list.html", "privacy.html", "style.css", "script.js", "booking.js"]
 
 
 def test_her_old_list_address_still_leads_to_the_prices():
@@ -583,3 +584,83 @@ def test_ready_for_github_pages_on_her_domain():
     tracked = subprocess.run(["git", "ls-files"], cwd=SITE, capture_output=True, text=True).stdout.split()
     if tracked:
         assert not [t for t in tracked if re.search(r"(^|/)(\.env|.*\.key|.*\.pem|secrets?\.|credentials|brain/)", t)]
+
+
+# The privacy policy (privacy.html, 2026-12-15) says what the site really does. These fail when the forms, config.json
+# or the outside services change and the policy doesn't: update its words, and the date at its top, with them.
+POLICY = (SITE / "privacy.html").read_text(encoding="utf-8")
+
+
+def words(page: str) -> str:
+    """The text visitors read, on one line."""
+    page = re.sub(r"<!--.*?-->|<script.*?</script>|<style.*?</style>", "", page, flags=re.S)
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", page)).split())
+
+
+def test_the_home_page_links_the_privacy_policy():
+    footer = re.search(r'<footer class="site-footer">.*?</footer>', PAGE, re.S).group(0)
+    assert re.search(r'<a [^>]*href="privacy\.html"[^>]*>Privacy policy</a>', footer)
+
+
+def test_the_policy_names_everything_the_forms_ask_for():
+    # what each form field is called in the policy; slot is the session picked, company is the spam trap
+    says = {"name": "your name", "phone": "mobile number", "email": "email", "slot": "the session",
+            "people": "how many people", "dogs": "bringing dogs", "dog1": "what they weigh", "dog2": "what they weigh",
+            "notes": "notes", "session": "what you're interested in", "message": "message",
+            "texts": "tick the box that asks for them", "company": ""}
+    forms = {"rsvp-form": "RSVP form:", "book-form": "Get in touch form:", "news-form": "Text list:"}
+    assert set(re.findall(r'<form [^>]*id="([^"]+)"', PAGE)) == set(forms), "a new form: add it to privacy.html"
+    for form_id, label in forms.items():
+        item = words(re.search(rf"<li><strong>{label}</strong>(.*?)</li>", POLICY, re.S).group(1))
+        for field in re.findall(r'<(?:input|select|textarea)\b[^>]*?\bname="([^"]+)"', form_html(form_id)):
+            assert field in says, f"{form_id} now asks for {field}: say so in privacy.html"
+            assert says[field] in (words(POLICY) if field == "texts" else item), f"{form_id}: {field}"
+
+
+def test_the_policy_is_true_about_where_messages_go():
+    text = words(POLICY)
+    # with a form key the RSVPs would go through that service, and these lines would be wrong
+    assert not CONFIG["rsvpFormKey"], "name the form service in privacy.html, then update this test"
+    assert "The forms don't send anything by themselves" in text and "The website keeps no copy" in text
+    # without JavaScript the browser would send what they typed to the host in the address, so the forms aren't shown
+    hidden = re.search(r"<noscript><style>(.*?) \{ display: none; \}</style></noscript>", PAGE).group(1)
+    assert set(hidden.split(", ")) == {"#" + i for i in re.findall(r'<form [^>]*id="([^"]+)"', PAGE)}
+    assert CONFIG["rsvpEmail"].endswith("@gmail.com") and "Our email is with Gmail" in text
+
+
+def test_the_policy_names_every_outside_service():
+    named = {"fonts.googleapis.com": "Google Fonts", "fonts.gstatic.com": "Google Fonts",
+             "maps.google.com": "Google Maps"}
+    for page in (PAGE, POLICY):
+        loads = re.findall(r'<(?:iframe|script|img|link|source|video)\b[^>]*?\b(?:src|href)="https?://([^/"]+)', page)
+        for host in set(loads) - {"soundvibrationsanctuary.com"}:   # the canonical link is her own address
+            assert host in named, f"the page loads from {host}: name it in privacy.html"
+            assert f"<strong>{named[host]}</strong>" in POLICY
+    assert "<strong>GitHub Pages</strong>" in POLICY and (SITE / "CNAME").is_file()   # who hosts it
+    assert "This website sets no cookies of its own. It has no ads, no analytics and no tracking pixels." in words(POLICY)
+    code = PAGE + POLICY + "".join((SITE / f).read_text(encoding="utf-8") for f in ["script.js", "booking.js"])
+    tracking = r"document\.cookie|localStorage|sessionStorage|indexedDB|gtag\(|googletagmanager|google-analytics|fbq\("
+    assert not re.search(tracking, code), "the site now stores or tracks something: say so in privacy.html"
+
+
+def test_a_link_under_the_calendar_lands_right_without_pulling_anyone_back():
+    assert booking("[B.landAgain('#contact', 'navigate', false), B.landAgain('', 'navigate', false)]") == [True, False]
+    assert booking("['reload', 'back_forward', undefined].map(v => B.landAgain('#contact', v, false))") == [False] * 3
+    assert booking("B.landAgain('#contact', 'navigate', true)") is False, "they've already scrolled, tapped or typed"
+    assert "B.landAgain(location.hash" in (SITE / "booking.js").read_text(encoding="utf-8")
+
+
+def test_the_policy_page_matches_the_site():
+    for part in [r"<header class=\"site-header\".*?</header>", r"<footer class=\"site-footer\">.*?</footer>"]:
+        home, policy = (re.search(part, p, re.S).group(0) for p in (PAGE, POLICY))
+        # the same menu and footer, apart from links that start at the home page and the mark on the page you're on
+        policy = policy.replace('href="./#', 'href="#').replace(' aria-current="page"', "")
+        assert re.findall(r'href="([^"]+)"', policy.replace('href="./"', 'href="#top"')) == re.findall(r'href="([^"]+)"', home)
+        assert words(policy) == words(home)
+    for section in set(re.findall(r'href="\./#([^"]+)"', POLICY)):
+        assert f'id="{section}"' in PAGE, f"the policy links to #{section}, which the home page doesn't have"
+    assert POLICY.count("<h1>") == 1 and '<html lang="en">' in POLICY and 'href="#main"' in POLICY
+    assert f'<link rel="canonical" href="{DOMAIN}privacy.html">' in POLICY
+    assert re.search(r"In effect since [A-Z][a-z]+ \d{1,2}, 20\d\d", words(POLICY))
+    assert PHONE in POLICY and "212 W Superstition Blvd, Suite 103" in POLICY
+    assert not re.search(r"[\w.+-]+@[\w-]+\.[a-z]{2,}", POLICY), "her address stays in config.json"

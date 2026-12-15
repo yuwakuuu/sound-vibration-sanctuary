@@ -1,5 +1,23 @@
 # Changes
 
+## 2026-12-15: privacy policy (job #800)
+
+Adrian asked for a privacy policy if the site collects personal data. It does, through its three forms.
+
+- **What was checked first**: the RSVP, Get in touch and text list forms ask for names, mobile numbers, emails, group
+  size, dogs and notes. They only open the visitor's own email or text app; nothing is stored or sent by the site. The
+  live site sets no cookies, has no analytics, and loads only Google Fonts and the Google map from outside.
+- **New page** `privacy.html` in the site's own look, with a "Privacy policy" link in the footer. It says only what the
+  site really does. Keeping it true is in the README ("Privacy policy").
+- **Links to lower sections on phones** (`booking.js`): the calendar grows when its dates load, so a link such as
+  `./#contact` from the new page stopped about 520px short on a phone. The page now settles on the right section on a
+  fresh visit, but not after a reload or Back, or once the visitor has scrolled.
+- **Without JavaScript the forms are hidden** and the page says to text instead. Before, a form sent that way put what the
+  visitor typed in the page's address, and Linda never got it.
+- **Checked**: `tests/test_site.py` (41 pass, six new), and both pages in headless Chrome at 1440, 820, 390 and 320px:
+  the footer link, the menu, the links back to each section, no sideways scrolling, no cookies, no console errors.
+- **Not published yet**: it goes live when `main` is pushed. Linda should read the policy first.
+
 ## 2026-12-04: phone/text required, email optional (job #457)
 
 Linda asked (via Adrian): "Can we make phone/text required and email optional? Doubtful I will send out emails but def

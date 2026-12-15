@@ -4,7 +4,7 @@ One-page site for Sound Vibration Sanctuary, sound healing and crystal work at 2
 Suite 103, Apache Junction, AZ. It replaces her GoDaddy site (soundvibrationsanctuary.com), and the share tags and
 canonical link already point at that address. (The folder keeps its old name so TOB's jobs and links still find it.)
 
-Plain HTML, CSS and JavaScript with no build step: `index.html`, `style.css` (colours at the top as named
+Plain HTML, CSS and JavaScript with no build step: `index.html`, `privacy.html` (the privacy policy), `style.css` (colours at the top as named
 variables), `script.js` (menu, forms, the singing bowl tone), `booking.js` (the RSVP calendar) and
 `data/schedule.json` (the dates, times, prices and spots the calendar shows) and `data/config.json` (where RSVPs and
 messages are sent). Fonts load from Google Fonts: Cormorant Garamond for
@@ -121,6 +121,19 @@ form shows the total to pay in person.
 - with neither set, the RSVP form still works: it offers a ready-made text message to 480-265-6136 with
   everything filled in, matching her flyer ("Text 480-265-6136 to RSVP"). The other forms ask visitors to text.
 
+## Privacy policy
+`privacy.html`, linked in the footer, says in plain words what the site does today: what each form asks for, that the
+forms only open the visitor's own email or text app and the site keeps no copy, who else sees a message (Gmail), no
+cookies or analytics of its own, and the three outside services (GitHub Pages, Google Fonts, Google Maps). It's a plain
+description, not legal advice; Linda should read it once and say if anything isn't how she works.
+
+Update its words, and the date at its top, in the same change when the site starts doing something else:
+- a form gets a new field, or `rsvpFormKey` is set (RSVPs then go through Web3Forms or Formspree: name it);
+- analytics, ads, a pixel, a booking or payment tool, a video or any other outside service is added;
+- RSVPs go to another address, or her numbers go into a texting or mailing service.
+
+The tests fail when the forms, the config or the outside services no longer match it.
+
 ## Placeholders to fill in
 These are shown with a dotted lavender underline (class `ph`) so they're easy to spot and click in the builder.
 They aren't on her site or Facebook, so nothing was made up:
@@ -152,7 +165,7 @@ the `CNAME` file (`soundvibrationsanctuary.com`) tells Pages to answer on it, so
 `tests/test_site.py`: the rebrand is complete, her real facts and prices are on the page, unknowns are placeholders,
 the schema is valid, every picture is there with alt text and its real size, the calm photos lead (none of the busy
 ones Linda said suit Instagram better), RSVPs go to her email, every form needs a phone number (normal US formats
-in, junk out) and leaves the email optional, the paths work on GitHub Pages and at her domain, and
-the page opens and saves cleanly in the website builder. Run it with TOB's Python:
+in, junk out) and leaves the email optional, the privacy policy matches what the site does, the paths work on
+GitHub Pages and at her domain, and the page opens and saves cleanly in the website builder. Run it with TOB's Python:
 
     C:\Users\ayala\Projects\TOB-OS\.venv\Scripts\python.exe -m pytest tests -q

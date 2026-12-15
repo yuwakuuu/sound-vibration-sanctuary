@@ -151,6 +151,11 @@
     };
   };
 
+  // On a phone the calendar grows as it loads and pushes down what's under it, so a link straight to a later section (the
+  // privacy page's "Get in touch form") stops short and has to go there again. Only on a fresh visit: after a reload or
+  // Back the browser has already put them where they were, and nobody who has started moving is pulled away.
+  B.landAgain = function (hash, visit, moved) { return (hash || '').length > 1 && visit === 'navigate' && !moved; };
+
   if (typeof module !== 'undefined' && module.exports) { module.exports = B; }
   if (typeof document === 'undefined') return;
 
@@ -160,6 +165,8 @@
   if (!cal || !form) return;
 
   var data = null, view = null, picked = null;
+  var moved = false;   // they scrolled, tapped or typed before the calendar was ready
+  ['wheel', 'touchstart', 'keydown'].forEach(function (t) { window.addEventListener(t, function () { moved = true; }, { once: true, passive: true }); });
   var $ = function (id) { return document.getElementById(id); };
   var slotSel = $('r-slot'), peopleIn = $('r-people'), dogBox = $('r-dogbox'), weightsBox = $('r-weights');
   var dogNote = $('r-dognote'), totalOut = $('r-total'), statusEl = form.querySelector('.form-status');
@@ -398,6 +405,9 @@
     syncForm();
     var want = (location.hash.match(/^#rsvp-(.+)$/) || [])[1];
     if (want && byId(want)) pick(want, false);
+    var nav = performance.getEntriesByType('navigation')[0];
+    var under = !want && B.landAgain(location.hash, nav && nav.type, moved) && $(location.hash.slice(1));
+    if (under && (cal.compareDocumentPosition(under) & Node.DOCUMENT_POSITION_FOLLOWING)) under.scrollIntoView();
   }
 
   var getJSON = function (url) {

@@ -370,3 +370,19 @@ button.cal-day.is-picked i { background: var(--white); }
 .gong-note { max-width: 46em; margin: 0 auto 32px; background: var(--white); border: 1px solid var(--line); border-left: 4px solid var(--lavender); border-radius: 18px; padding: 16px 20px; }
 .gong-note p { margin: 0; color: var(--muted); font-size: .95rem; }
 .gong-note strong { color: var(--plum); }
+
+/* Privacy policy (privacy.html): headings on the left, plain text on the right, hairlines between */
+.legal { padding: clamp(40px, 7vw, 80px) 0 clamp(56px, 9vw, 104px); }
+.legal-head { max-width: 46rem; padding-bottom: clamp(28px, 5vw, 48px); }
+.legal h1 { font-size: clamp(2.6rem, 6vw, 4rem); margin-bottom: .2em; }
+.legal-date { color: var(--muted); font-weight: 700; font-size: .95rem; margin-bottom: 1.4em; }
+.legal-head .lead { color: var(--ink); margin-bottom: 0; }
+.legal section { display: grid; gap: 10px; padding: clamp(24px, 4vw, 36px) 0; border-top: 1px solid var(--line); }
+.legal h2 { font-size: clamp(1.6rem, 3vw, 1.95rem); font-weight: 600; margin: 0; }
+.legal section p:last-child, .legal section ul:last-child { margin-bottom: 0; }
+.legal ul { margin: 0 0 1em; padding-left: 1.2em; display: grid; gap: .6em; }
+.legal li::marker { color: var(--lavender); }
+.legal a[href^="sms:"] { white-space: nowrap; }
+@media (min-width: 820px) { .legal section { grid-template-columns: minmax(0, 17rem) minmax(0, 42rem); gap: 48px; } }
+.footer-legal { padding: .25em 0; }
+.site-footer .footer-legal { text-decoration: underline; text-decoration-color: rgba(230, 224, 247, .45); }
